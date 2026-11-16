@@ -45,7 +45,7 @@ export const viewport: Viewport = { themeColor: "#ffffff", width: "device-width"
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en-IN" className={`${poppins.variable} ${hanken.variable} antialiased`}>
+    <html lang="en-IN" data-scroll-behavior="smooth" className={`${poppins.variable} ${hanken.variable} antialiased`}>
       <body className="flex min-h-dvh flex-col bg-paper text-ink">
         <noscript>
           <style>{`[data-reveal]{opacity:1!important;transform:none!important;clip-path:none!important}`}</style>

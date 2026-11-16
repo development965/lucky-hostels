@@ -46,7 +46,7 @@ export function Header() {
       </a>
       <header
         data-section="navbar"
-        className={`fixed inset-x-0 top-0 z-40 transition-[background-color,box-shadow] duration-500 ${
+        className={`fixed inset-x-0 top-0 z-40 transition-[background-color,box-shadow,color] duration-500 ${
           scrolled && !open ? "bg-white/95 shadow-[0_1px_0_rgb(11_42_60/0.08),0_10px_30px_-20px_rgb(11_42_60/0.4)]" : "bg-transparent"
         } ${light ? "text-white" : "text-ink"}`}
       >
