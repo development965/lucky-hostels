@@ -1,0 +1,389 @@
+@import "tailwindcss";
+
+/*
+  Lucky Hostels design tokens.
+  A clean white ground with the blue of the Lucky Hostels logo as the one brand colour,
+  a deep navy for text and dark bands, and a warm yellow for small highlights.
+*/
+@theme {
+  --color-paper: #ffffff;
+  --color-paper-2: #f0f6fb;
+  --color-paper-3: #dbe7f0;
+  --color-white: #ffffff;
+  --color-ink: #0b2a3c;
+  --color-ink-2: #123e57;
+  --color-ink-soft: #4a6170;
+  --color-accent: #0b78bb;
+  --color-accent-2: #09649d;
+  --color-sky: #6fd0f7;
+  --color-sun: #ffc23d;
+  --color-check: #b3261e;
+  --color-wa: #0f7a41;
+  --color-ok: #0c6b39;
+  --color-ok-soft: #e1f5e9;
+  --color-warn: #8a5200;
+  --color-warn-soft: #fff0d1;
+  --color-full: #b3261e;
+  --color-full-soft: #fde8e6;
+
+  --font-display: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-hanken), ui-sans-serif, system-ui, sans-serif;
+
+  --text-display: clamp(2.25rem, 1.3rem + 4.4vw, 4.75rem);
+  --text-display--line-height: 1.05;
+  --text-display--letter-spacing: -0.025em;
+  --text-head: clamp(1.75rem, 1.25rem + 2.1vw, 3rem);
+  --text-head--line-height: 1.1;
+  --text-head--letter-spacing: -0.02em;
+  --text-title: clamp(1.25rem, 1.12rem + 0.6vw, 1.625rem);
+  --text-title--line-height: 1.2;
+  --text-title--letter-spacing: -0.01em;
+  --text-lead: clamp(1.125rem, 1.06rem + 0.35vw, 1.3125rem);
+  --text-lead--line-height: 1.5;
+  --text-body: 1.0625rem;
+  --text-body--line-height: 1.6;
+  --text-small: 0.9375rem;
+  --text-small--line-height: 1.45;
+
+  --radius-pic: 18px;
+  --radius-panel: 24px;
+
+  --ease-out-strong: cubic-bezier(0.16, 1, 0.3, 1);
+
+  --breakpoint-nav: 78rem;
+}
+
+@layer base {
+  html {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    -webkit-text-size-adjust: 100%;
+    scroll-padding-top: 6rem;
+    scroll-behavior: smooth;
+  }
+  body {
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    line-height: 1.6;
+    text-rendering: optimizeLegibility;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  ::selection {
+    background: var(--color-accent);
+    color: #fff;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-accent-2);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+  .on-ink :focus-visible {
+    outline-color: var(--color-sky);
+  }
+  a,
+  button,
+  summary,
+  label {
+    touch-action: manipulation;
+  }
+  button,
+  summary,
+  [role="button"],
+  select {
+    cursor: pointer;
+  }
+  input,
+  select,
+  textarea {
+    font: inherit;
+  }
+}
+
+@layer components {
+  .wrap {
+    width: 100%;
+    max-width: 92rem;
+    margin-inline: auto;
+    padding-inline: clamp(1.25rem, 4.4vw, 4.5rem);
+  }
+  .section {
+    padding-block: clamp(5rem, 11vw, 11rem);
+  }
+  .grid-12 {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: clamp(0.75rem, 1.6vw, 1.75rem);
+  }
+
+  /* One button shape for the whole site: a flat pill. */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.55rem;
+    min-height: 3rem;
+    padding: 0.7rem 1.45rem;
+    border-radius: 999px;
+    font-weight: 600;
+    font-size: 1rem;
+    line-height: 1.1;
+    white-space: nowrap;
+    transition:
+      transform 0.35s var(--ease-out-strong),
+      background-color 0.2s,
+      color 0.2s;
+  }
+  .btn:hover {
+    transform: translateY(-2px);
+  }
+  .btn:active {
+    transform: translateY(0) scale(0.97);
+  }
+  .btn[disabled] {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+  }
+  .btn-accent {
+    background: var(--color-accent);
+    color: #fff;
+  }
+  .btn-accent:hover {
+    background: var(--color-accent-2);
+  }
+  .btn-ink {
+    background: var(--color-ink);
+    color: var(--color-white);
+  }
+  .btn-ink:hover {
+    background: var(--color-ink-2);
+  }
+  .btn-quiet {
+    background: var(--color-paper-2);
+    color: var(--color-ink);
+  }
+  .btn-quiet:hover {
+    background: var(--color-paper-3);
+  }
+  .btn-on-ink {
+    background: color-mix(in srgb, var(--color-white) 12%, transparent);
+    color: var(--color-white);
+  }
+  .btn-on-ink:hover {
+    background: color-mix(in srgb, var(--color-white) 22%, transparent);
+  }
+  .btn-wa {
+    background: var(--color-wa);
+    color: #fff;
+  }
+  .btn-wa:hover {
+    background: #0b6435;
+  }
+  .btn-sm {
+    min-height: 2.75rem;
+    padding: 0.5rem 1.1rem;
+    font-size: 0.9375rem;
+  }
+
+  /* Text link with a bar that grows from the left. */
+  .link {
+    background: linear-gradient(currentColor, currentColor) 0 100% / 100% 2px no-repeat;
+    padding-bottom: 3px;
+    font-weight: 600;
+    transition: background-size 0.4s var(--ease-out-strong);
+  }
+  .link:hover {
+    background-size: 0 2px;
+    background-position: 100% 100%;
+  }
+
+  /* Form controls */
+  .field {
+    display: block;
+    width: 100%;
+    min-height: 3.25rem;
+    padding: 0.8rem 1rem;
+    border-radius: 12px;
+    background: var(--color-white);
+    color: var(--color-ink);
+    border: 1.5px solid var(--color-paper-3);
+    transition: border-color 0.2s;
+  }
+  .field:hover {
+    border-color: var(--color-ink-soft);
+  }
+  .field:focus-visible {
+    outline: none;
+    border-color: var(--color-ink);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-accent) 60%, transparent);
+  }
+  .field[aria-invalid="true"] {
+    border-color: var(--color-check);
+  }
+  .label {
+    display: block;
+    margin-bottom: 0.4rem;
+    font-weight: 600;
+    font-size: var(--text-small);
+  }
+  .error {
+    margin-top: 0.4rem;
+    color: var(--color-check);
+    font-size: var(--text-small);
+    font-weight: 500;
+  }
+
+  /* Choice chips (filters, wizard options) */
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 2.75rem;
+    padding: 0.45rem 1rem;
+    border-radius: 999px;
+    background: var(--color-paper-2);
+    color: var(--color-ink);
+    font-weight: 500;
+    font-size: var(--text-small);
+    transition:
+      background-color 0.2s,
+      color 0.2s,
+      transform 0.3s var(--ease-out-strong);
+  }
+  .chip:hover {
+    background: var(--color-paper-3);
+  }
+  .chip:active {
+    transform: scale(0.96);
+  }
+  .chip[aria-pressed="true"],
+  .chip[aria-checked="true"] {
+    background: var(--color-accent);
+    color: var(--color-white);
+  }
+
+  .check-field {
+    background-color: var(--color-ink);
+  }
+  .check-strip {
+    height: 6px;
+    background-color: var(--color-accent);
+  }
+
+  /* Raised white card, used for hostels, amenities and testimonials. */
+  .card {
+    background: #fff;
+    border-radius: 20px;
+    border: 1px solid var(--color-paper-3);
+    box-shadow:
+      0 1px 2px rgb(11 42 60 / 0.04),
+      0 14px 34px -22px rgb(11 42 60 / 0.35);
+    transition:
+      transform 0.45s var(--ease-out-strong),
+      box-shadow 0.45s var(--ease-out-strong);
+  }
+  .card-hover:hover {
+    transform: translateY(-6px);
+    box-shadow:
+      0 1px 2px rgb(11 42 60 / 0.04),
+      0 26px 44px -22px rgb(11 42 60 / 0.45);
+  }
+  /* Small pill label above a centred section heading. */
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.4rem 0.95rem;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--color-accent) 12%, white);
+    color: var(--color-accent-2);
+    font-weight: 600;
+    font-size: 0.875rem;
+  }
+
+  .pic {
+    border-radius: var(--radius-pic);
+    overflow: hidden;
+    background: var(--color-paper-2);
+  }
+  .pic img {
+    transition: transform 1.2s var(--ease-out-strong);
+  }
+  a:hover > .pic img,
+  button:hover > .pic img,
+  .pic-hover:hover img {
+    transform: scale(1.04);
+  }
+  .caption {
+    margin-top: 0.6rem;
+    font-size: var(--text-small);
+    color: var(--color-ink-soft);
+  }
+}
+
+/* Masked headline: each line rises from behind its own baseline. Runs in CSS so it never waits for JavaScript. */
+.mask-line {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.12em;
+  margin-bottom: -0.12em;
+}
+.mask-line > span {
+  display: block;
+  animation: line-up 0.95s var(--ease-out-strong) both;
+  animation-delay: calc(var(--i, 0) * 110ms + 80ms);
+}
+@keyframes line-up {
+  from {
+    transform: translateY(108%);
+  }
+}
+.fade-up {
+  animation: fade-up 0.8s var(--ease-out-strong) both;
+  animation-delay: calc(var(--i, 0) * 90ms + 320ms);
+}
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+/* No fill mode: a lingering animated transform would make this wrapper the containing block for every fixed dialog and tray inside it. */
+.page-in {
+  animation: page-in 0.55s var(--ease-out-strong);
+}
+@keyframes page-in {
+  from {
+    transform: translateY(14px);
+  }
+}
+.slow-zoom {
+  animation: slow-zoom 22s ease-in-out infinite alternate;
+}
+@keyframes slow-zoom {
+  to {
+    transform: scale(1.07);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
