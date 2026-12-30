@@ -13,7 +13,7 @@ export const site = {
   whatsappNumber: "917825829272",
   email: "luckyhostelschennai@gmail.com",
   description:
-    "Boys' and girls' hostels and PG rooms in Tambaram, Velachery, Puzhuthivakkam and Ashok Nagar, Chennai. Homely food, Wi-Fi, room availability and monthly rents from ₹6,500.",
+    "Boys' and girls' hostels and PG rooms in Tambaram, Velachery, Puzhuthivakkam, Ashok Nagar and Jafferkhanpet, Chennai. Homely food, Wi-Fi, live room availability and the monthly rent for every room.",
   /** The live site links its social icons to "#". Add real profile URLs here and they appear in the footer. */
   social: [] as { label: string; href: string }[],
 } as const;
@@ -38,10 +38,10 @@ export const waMessages = {
   general: "Hi Lucky Hostels, I am looking for a place to stay in Chennai. Please share the available rooms, monthly rent and joining details.",
   property: (area: string) =>
     `Hi Lucky Hostels, I am interested in your ${area} property. Please share the availability, monthly rent and joining details.`,
-  room: (sharing: number, food: boolean, area?: string) =>
-    `Hi Lucky Hostels, I am interested in a ${sharing}-sharing room ${food ? "with food" : "without food"}${
-      area ? ` at your ${area} property` : ""
-    }. Please share the availability, monthly rent and joining details.`,
+  room: (sharing: number, area?: string) =>
+    `Hi Lucky Hostels, I am interested in a ${sharing === 1 ? "single room" : `${sharing}-sharing room`}${
+      area ? ` at your ${area} hostel` : ""
+    }. Please confirm a bed is free, the monthly rent with and without food, and the joining details.`,
   photos: "Hi Lucky Hostels, could you send me current photos of the rooms, bathrooms and dining area?",
 };
 

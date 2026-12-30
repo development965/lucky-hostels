@@ -8,7 +8,7 @@ import { photos } from "@/lib/data/hostels";
 
 export const metadata: Metadata = {
   title: { absolute: "About Lucky Hostels | Hostels and PG in Chennai" },
-  description: "Lucky Hostels runs boys' hostels and women's PG accommodation in four Chennai neighbourhoods: affordable, comfortable and safe, with homely food.",
+  description: "Lucky Hostels runs eight boys' and girls' hostels across Chennai: affordable, comfortable and safe, with homely food.",
   alternates: { canonical: "/about" },
   openGraph: { url: "/about", title: "About Lucky Hostels" },
 };
@@ -16,11 +16,11 @@ export const metadata: Metadata = {
 const audiences = [
   {
     who: "If you are a student",
-    text: "You need a bed you can afford, food you do not have to think about and Wi-Fi that works when an assignment is due. A 6-sharing bed starts at ₹6,500 a month, and you can add meals or leave them out.",
+    text: "You need a bed you can afford, food you do not have to think about and Wi-Fi that works when an assignment is due. Every room's monthly rent is on this site, so you can plan before you call.",
   },
   {
     who: "If you have just started working",
-    text: "You need a short commute and a clean room to come back to. Our hostels sit in Tambaram, Velachery, Puzhuthivakkam and Ashok Nagar, with laundry and power backup so the small things do not eat your evenings.",
+    text: "You need a short commute and a clean room to come back to. Our hostels sit in Tambaram, Velachery, Puzhuthivakkam, Ashok Nagar and Jafferkhanpet, with laundry and power backup so the small things do not eat your evenings.",
   },
   {
     who: "If you are a parent",
@@ -50,8 +50,8 @@ export default function AboutPage() {
             </StaggerItem>
             <StaggerItem>
               <p className="mt-4">
-                We run four branches, each with a hostel for boys and a hostel for girls. Rooms are shared between four or six people, furnished, and looked after by a dedicated warden
-                at each hostel.
+                We run eight hostels across Chennai, four for boys and four for girls. Rooms range from singles to large shared rooms, all furnished and looked after by a dedicated
+                warden at each hostel.
               </p>
             </StaggerItem>
             <StaggerItem>

@@ -24,7 +24,7 @@ export async function Footer() {
           <div className="lg:col-span-5">
             <Image src="/images/logo-white.png" alt="Lucky Hostels" width={635} height={100} className="h-7 w-auto" />
             <p className="mt-6 max-w-[34ch] text-white/80">
-              Affordable, comfortable and safe rooms for students and working people in four Chennai neighbourhoods, with food that tastes like home.
+              Affordable, comfortable and safe rooms for students and working people in eight hostels across Chennai, with food that tastes like home.
             </p>
             <ul className="mt-8 flex flex-col gap-1 font-display text-title">
               <li>

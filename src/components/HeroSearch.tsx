@@ -3,15 +3,16 @@
 import { Search } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { branches } from "@/lib/data/hostels";
-import { budgetSteps, emptyFilters, search, toQuery, type Filters } from "@/lib/search";
+import type { Inventory } from "@/lib/availability";
+import { areas } from "@/lib/data/hostels";
+import { budgetSteps, emptyFilters, search, sharingOptions, toQuery, type Filters } from "@/lib/search";
 import { inr } from "@/lib/site";
 
 /** The hero search. It runs the real search as you choose, so the button already knows the answer. */
-export function HeroSearch() {
+export function HeroSearch({ inventory }: { inventory: Inventory }) {
   const router = useRouter();
   const [f, setF] = useState<Filters>(emptyFilters);
-  const count = search(f).length;
+  const count = search(f, inventory).length;
   const set = (patch: Partial<Filters>) => setF((prev) => ({ ...prev, ...patch }));
 
   const cell = "flex min-w-0 flex-1 flex-col gap-0.5 px-4 py-2.5 lg:px-5";
@@ -45,9 +46,9 @@ export function HeroSearch() {
           <span className={label}>Location</span>
           <select className={select} value={f.area} onChange={(e) => set({ area: e.target.value })}>
             <option value="">All of Chennai</option>
-            {branches.map((b) => (
-              <option key={b.id} value={b.id}>
-                {b.area}
+            {areas.map((a) => (
+              <option key={a.id} value={a.id}>
+                {a.name}
               </option>
             ))}
           </select>
@@ -65,10 +66,13 @@ export function HeroSearch() {
         </label>
         <label className={`${cell} rounded-2xl focus-within:bg-paper`}>
           <span className={label}>Room sharing</span>
-          <select className={select} value={f.sharing} onChange={(e) => set({ sharing: Number(e.target.value) as Filters["sharing"] })}>
+          <select className={select} value={f.sharing} onChange={(e) => set({ sharing: Number(e.target.value) })}>
             <option value={0}>Any sharing</option>
-            <option value={4}>4 sharing</option>
-            <option value={6}>6 sharing</option>
+            {sharingOptions.map((o) => (
+              <option key={o.value} value={o.value}>
+                {o.label}
+              </option>
+            ))}
           </select>
         </label>
         <button type="submit" data-cta="search_hostels" className="btn btn-accent col-span-2 mt-1 min-h-14 lg:mt-0 lg:min-w-52 lg:px-7" disabled={count === 0}>

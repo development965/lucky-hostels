@@ -6,7 +6,8 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ArrowLeft, ArrowRight, Check, Loader2 } from "lucide-react";
 import { useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
-import { getHostel, hostels, ratePlans } from "@/lib/data/hostels";
+import { rentText, roomsOf, sharingLabel, statusText, type Inventory } from "@/lib/availability";
+import { getHostel, hostels } from "@/lib/data/hostels";
 import { enquirySchema, type Enquiry, type EnquiryInput } from "@/lib/schemas";
 import { submitEnquiry } from "@/lib/services/client";
 import { inr } from "@/lib/site";
@@ -37,7 +38,9 @@ function Option({ selected, onSelect, title, note }: { selected: boolean; onSele
   );
 }
 
-export function EnquiryWizard() {
+const roomWords = (sharing: string | undefined) => (!sharing || sharing === "any" ? "any room size" : sharingLabel(Number(sharing)).toLowerCase());
+
+export function EnquiryWizard({ inventory }: { inventory: Inventory }) {
   const reduce = useReducedMotion();
   const [step, setStep] = useState(0);
   const [dir, setDir] = useState(1);
@@ -67,7 +70,7 @@ export function EnquiryWizard() {
 
   if (done) {
     const h = getHostel(done.data.hostel)!;
-    const room = `${done.data.sharing === "any" ? "any sharing" : `${done.data.sharing}-sharing`}${done.data.food === "any" ? "" : `, ${done.data.food} food`}`;
+    const room = `${roomWords(done.data.sharing)}${done.data.food === "any" ? "" : `, ${done.data.food} food`}`;
     return (
       <Success
         title={`Thanks, ${done.data.name.split(" ")[0]}. We have your enquiry.`}
@@ -86,6 +89,8 @@ export function EnquiryWizard() {
   const places = hostels.filter((h) => !v.gender || h.gender === v.gender);
   const err = (k: keyof EnquiryInput) => (errors[k] ? { "aria-invalid": true as const, "aria-describedby": `enq-${k}-error` } : {});
   const chosen = getHostel(v.hostel ?? "");
+  const rooms = chosen ? roomsOf(inventory, chosen.slug) : [];
+  const countFor = (g: "men" | "women") => hostels.filter((h) => h.gender === g).length;
 
   return (
     <form
@@ -135,7 +140,7 @@ export function EnquiryWizard() {
                     if (chosen && chosen.gender !== "men") pick("hostel", "");
                   }}
                   title="Boys' hostel / men's PG"
-                  note="At all four branches"
+                  note={`${countFor("men")} hostels in Chennai`}
                 />
                 <Option
                   selected={v.gender === "women"}
@@ -144,7 +149,7 @@ export function EnquiryWizard() {
                     if (chosen && chosen.gender !== "women") pick("hostel", "");
                   }}
                   title="Girls' hostel / women's PG"
-                  note="At all four branches"
+                  note={`${countFor("women")} hostels in Chennai`}
                 />
                 <FieldError id="enq-gender-error" message={errors.gender?.message} />
               </div>
@@ -153,7 +158,16 @@ export function EnquiryWizard() {
             {step === 1 && (
               <div role="radiogroup" aria-labelledby="enq-step-title" className="grid gap-3">
                 {places.map((h) => (
-                  <Option key={h.slug} selected={v.hostel === h.slug} onSelect={() => pick("hostel", h.slug)} title={h.area} note={h.addressLines.join(", ")} />
+                  <Option
+                    key={h.slug}
+                    selected={v.hostel === h.slug}
+                    onSelect={() => {
+                      pick("hostel", h.slug);
+                      if (v.sharing && v.sharing !== "any" && !roomsOf(inventory, h.slug).some((r) => String(r.sharing) === v.sharing)) pick("sharing", "");
+                    }}
+                    title={`${h.area} ${h.gender === "men" ? "boys'" : "girls'"} hostel`}
+                    note={h.addressLines.join(", ")}
+                  />
                 ))}
                 <FieldError id="enq-hostel-error" message={errors.hostel?.message} />
               </div>
@@ -161,10 +175,17 @@ export function EnquiryWizard() {
 
             {step === 2 && (
               <div className="grid gap-6">
-                <div role="radiogroup" aria-labelledby="enq-step-title" className="grid gap-3 sm:grid-cols-3">
-                  <Option selected={v.sharing === "4"} onSelect={() => pick("sharing", "4")} title="4 sharing" note={`from ${inr(Math.min(...ratePlans.filter((p) => p.sharing === 4 && p.price).map((p) => p.price!)))}`} />
-                  <Option selected={v.sharing === "6"} onSelect={() => pick("sharing", "6")} title="6 sharing" note={`from ${inr(Math.min(...ratePlans.filter((p) => p.sharing === 6 && p.price).map((p) => p.price!)))}`} />
-                  <Option selected={v.sharing === "any"} onSelect={() => pick("sharing", "any")} title="Not sure yet" note="Tell me both" />
+                <div role="radiogroup" aria-labelledby="enq-step-title" className="grid gap-3 sm:grid-cols-2">
+                  {rooms.map((r) => (
+                    <Option
+                      key={r.sharing}
+                      selected={v.sharing === String(r.sharing)}
+                      onSelect={() => pick("sharing", String(r.sharing))}
+                      title={sharingLabel(r.sharing)}
+                      note={`${r.rentFrom === null ? "Rent on request" : `${rentText(r, inr)} a month`} · ${statusText(r.free)}`}
+                    />
+                  ))}
+                  <Option selected={v.sharing === "any"} onSelect={() => pick("sharing", "any")} title="Not sure yet" note="Tell me what is free" />
                 </div>
                 <FieldError id="enq-sharing-error" message={errors.sharing?.message} />
                 <fieldset>
@@ -210,8 +231,8 @@ export function EnquiryWizard() {
               <dl className="grid gap-x-6 gap-y-3 rounded-2xl bg-white p-5 sm:grid-cols-[9rem_1fr]">
                 {[
                   ["For", v.gender === "men" ? "Boys and men" : "Girls and women"],
-                  ["Location", chosen ? `${chosen.area} (${chosen.addressLines.at(-1)})` : ""],
-                  ["Room", `${v.sharing === "any" ? "Either sharing" : `${v.sharing} sharing`}, ${v.food === "any" ? "food either way" : `${v.food} food`}`],
+                  ["Hostel", chosen ? chosen.name.replace("Lucky ", "") : ""],
+                  ["Room", `${roomWords(v.sharing).replace(/^./, (c) => c.toUpperCase())}, ${v.food === "any" ? "food either way" : `${v.food} food`}`],
                   ["Name", v.name],
                   ["Mobile", v.phone],
                   ...(v.message ? [["Note", v.message]] : []),

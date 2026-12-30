@@ -1,15 +1,21 @@
 import { ArrowRight, CalendarDays, MapPin, MessageCircle } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { amenityLabels, fullAddress, genderLabel, startingPrice, type Hostel } from "@/lib/data/hostels";
+import { freeBeds, lowestRent, roomsOf, sharingRange, type Inventory } from "@/lib/availability";
+import { amenityLabels, fullAddress, genderLabel, type Hostel } from "@/lib/data/hostels";
 import { inr, waLink, waMessages } from "@/lib/site";
 import { Reveal, Unmask } from "./Reveal";
+import { StatusBadge } from "./StatusBadge";
 
 /** Server-rendered property list: every fact is in the HTML for crawlers and for visitors without JavaScript. */
-export function PropertyRows({ items }: { items: Hostel[] }) {
+export function PropertyRows({ items, inventory }: { items: Hostel[]; inventory: Inventory }) {
   return (
     <ul className="flex flex-col gap-20 md:gap-32">
-      {items.map((h, i) => (
+      {items.map((h, i) => {
+        const rooms = roomsOf(inventory, h.slug);
+        const from = lowestRent(rooms);
+        const range = sharingRange(rooms);
+        return (
         <li key={h.slug}>
           <article className="grid-12 items-center gap-y-7">
             <Unmask className={`col-span-12 md:col-span-6 ${i % 2 ? "md:order-2 md:col-start-7" : ""}`}>
@@ -32,8 +38,10 @@ export function PropertyRows({ items }: { items: Hostel[] }) {
                 {fullAddress(h)}
               </p>
               <p className="mt-4 max-w-[44ch] text-ink-soft">{h.intro}</p>
-              <p className="mt-4 text-small">
-                <strong>From {inr(startingPrice)} a month</strong> · 4 and 6 sharing · with or without food
+              <p className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-2 text-small">
+                {from !== null && <strong>From {inr(from)} a month</strong>}
+                {range && <span>· {range}</span>}
+                <StatusBadge beds={freeBeds(rooms)} />
               </p>
               <p className="mt-2 text-small text-ink-soft">{h.amenities.map((a) => amenityLabels[a]).join(" · ")}</p>
               <div className="mt-7 flex flex-wrap gap-3">
@@ -53,7 +61,8 @@ export function PropertyRows({ items }: { items: Hostel[] }) {
             </Reveal>
           </article>
         </li>
-      ))}
+        );
+      })}
     </ul>
   );
 }

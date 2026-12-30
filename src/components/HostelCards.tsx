@@ -5,8 +5,8 @@ import { ArrowRight, Cctv, MapPin, UtensilsCrossed, WashingMachine, Wifi } from 
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
-import { totalBeds, type AvailabilityMap } from "@/lib/availability";
-import { genderShort, hostels, startingPrice, type Gender } from "@/lib/data/hostels";
+import { freeBeds, lowestRent, roomsOf, sharingRange, type Inventory } from "@/lib/availability";
+import { genderShort, hostels, type Gender } from "@/lib/data/hostels";
 import { inr } from "@/lib/site";
 import { StatusBadge } from "./StatusBadge";
 
@@ -17,7 +17,7 @@ const tabs: { value: Gender | ""; label: string }[] = [
 ];
 
 /** Hostel cards with a boys / girls switch. Every card is in the server-rendered HTML; the switch only hides some. */
-export function HostelCards({ availability }: { availability: AvailabilityMap }) {
+export function HostelCards({ inventory }: { inventory: Inventory }) {
   const [gender, setGender] = useState<Gender | "">("");
   const reduce = useReducedMotion();
   const shown = hostels.filter((h) => !gender || h.gender === gender);
@@ -44,7 +44,11 @@ export function HostelCards({ availability }: { availability: AvailabilityMap })
 
       <ul className="-mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-5 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-6 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-4">
         <AnimatePresence mode="popLayout" initial={false}>
-          {shown.map((h) => (
+          {shown.map((h) => {
+            const rooms = roomsOf(inventory, h.slug);
+            const from = lowestRent(rooms);
+            const range = sharingRange(rooms);
+            return (
             <motion.li
               className="w-[78vw] shrink-0 snap-start sm:w-auto"
               key={h.slug}
@@ -65,14 +69,14 @@ export function HostelCards({ availability }: { availability: AvailabilityMap })
                   />
                   <div className="absolute left-3 top-3 flex gap-1.5">
                     <span className={`rounded-full px-2.5 py-1 text-[0.8125rem] font-semibold text-white ${h.gender === "men" ? "bg-accent" : "bg-[#b8336a]"}`}>{genderShort(h.gender)}</span>
-                    <span className="rounded-full bg-white/95 px-2.5 py-1 text-[0.8125rem] font-semibold text-ink">4 &amp; 6 sharing</span>
+                    {range && <span className="rounded-full bg-white/95 px-2.5 py-1 text-[0.8125rem] font-semibold text-ink">{range}</span>}
                   </div>
                 </div>
                 <div className="flex flex-1 flex-col p-5">
                   <h3 className="font-display text-[1.125rem] font-semibold leading-snug">{h.name.replace("Lucky ", "")}</h3>
                   <p className="mt-1.5 flex items-center gap-1.5 text-small text-ink-soft">
                     <MapPin size={15} aria-hidden="true" />
-                    {h.addressLines.at(-1)}
+                    {h.addressLines.length > 2 ? h.addressLines.at(-2) : h.addressLines[0]}
                   </p>
                   <div className="mt-3 flex items-center gap-3 text-ink-soft" aria-label="Wi-Fi, food, CCTV and laundry">
                     <Wifi size={17} aria-hidden="true" />
@@ -81,14 +85,18 @@ export function HostelCards({ availability }: { availability: AvailabilityMap })
                     <WashingMachine size={17} aria-hidden="true" />
                   </div>
                   <div className="mt-4">
-                    <StatusBadge beds={totalBeds(availability, h)} />
+                    <StatusBadge beds={freeBeds(rooms)} />
                   </div>
                   <div className="mt-auto flex items-end justify-between pt-5">
-                    <p>
-                      <span className="block text-[0.8125rem] text-ink-soft">Starting from</span>
-                      <span className="font-display text-[1.375rem] font-semibold tabular-nums">{inr(startingPrice)}</span>
-                      <span className="text-small text-ink-soft"> /month</span>
-                    </p>
+                    {from === null ? (
+                      <p className="text-small text-ink-soft">Rent on request</p>
+                    ) : (
+                      <p>
+                        <span className="block text-[0.8125rem] text-ink-soft">Starting from</span>
+                        <span className="font-display text-[1.375rem] font-semibold tabular-nums">{inr(from)}</span>
+                        <span className="text-small text-ink-soft"> /month</span>
+                      </p>
+                    )}
                     <span className="grid h-10 w-10 place-items-center rounded-full bg-accent text-white transition-transform duration-500 ease-out-strong group-hover:translate-x-1">
                       <ArrowRight size={18} aria-hidden="true" />
                     </span>
@@ -96,7 +104,8 @@ export function HostelCards({ availability }: { availability: AvailabilityMap })
                 </div>
               </Link>
             </motion.li>
-          ))}
+            );
+          })}
         </AnimatePresence>
       </ul>
     </div>

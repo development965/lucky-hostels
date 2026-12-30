@@ -5,7 +5,8 @@ import { EnquiryWizard } from "@/components/EnquiryWizard";
 import { JsonLd } from "@/components/JsonLd";
 import { PageIntro } from "@/components/PageIntro";
 import { Reveal, Stagger, StaggerItem } from "@/components/Reveal";
-import { branches } from "@/lib/data/hostels";
+import { genderLabel, hostels } from "@/lib/data/hostels";
+import { getInventory } from "@/lib/services/availability";
 import { mapsSearch, site, waLink, waMessages } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -15,7 +16,8 @@ export const metadata: Metadata = {
   openGraph: { url: "/contact", title: "Contact Lucky Hostels" },
 };
 
-export default function ContactPage() {
+export default async function ContactPage() {
+  const inventory = await getInventory();
   return (
     <>
       <PageIntro crumbs={[{ label: "Contact", href: "/contact" }]} title={["Tell us what", "you need"]}>
@@ -28,7 +30,7 @@ export default function ContactPage() {
             <h2 id="enquiry-title" className="sr-only">
               Send an enquiry
             </h2>
-            <EnquiryWizard />
+            <EnquiryWizard inventory={inventory} />
           </Reveal>
           <Stagger className="col-span-12 flex flex-col gap-8 lg:col-span-4 lg:col-start-9">
             <StaggerItem>
@@ -87,14 +89,14 @@ export default function ContactPage() {
             </h2>
           </Reveal>
           <Stagger className="mt-12 grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
-            {branches.map((h) => (
-              <StaggerItem key={h.id}>
+            {hostels.map((h) => (
+              <StaggerItem key={h.slug}>
                 <h3 className="text-title">
-                  <Link href={`/hostels?area=${h.id}`} className="hover:underline hover:underline-offset-4">
+                  <Link href={`/hostels/${h.slug}`} className="hover:underline hover:underline-offset-4">
                     {h.area}
                   </Link>
                 </h3>
-                <p className="mt-1 text-small font-semibold text-ink-soft">Boys&rsquo; and girls&rsquo; hostels</p>
+                <p className="mt-1 text-small font-semibold text-ink-soft">{genderLabel(h.gender)}</p>
                 <address className="mt-3 not-italic">
                   {h.addressLines.map((l) => (
                     <span key={l} className="block">

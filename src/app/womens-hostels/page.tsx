@@ -3,26 +3,32 @@ import { ClosingCta } from "@/components/ClosingCta";
 import { Faq } from "@/components/Faq";
 import { PageIntro } from "@/components/PageIntro";
 import { PropertyRows } from "@/components/PropertyRows";
-import { RateCard } from "@/components/RateCard";
+import { RentTable } from "@/components/RentTable";
 import { Reveal } from "@/components/Reveal";
-import { faqs, hostels } from "@/lib/data/hostels";
+import { faqs, hostels, inWords } from "@/lib/data/hostels";
+import { getInventory } from "@/lib/services/availability";
+
+const items = hostels.filter((h) => h.gender === "women");
+const places = items.map((h) => h.area);
+const placeList = `${places.slice(0, -1).join(", ")} and ${places.at(-1)}`;
+const description = `Lucky girls' and women's hostels in ${placeList}, Chennai. Girls-only rooms with homely food, Wi-Fi, CCTV and a warden, with the rent and free beds for every room.`;
 
 export const metadata: Metadata = {
   title: "Women's Hostels and Girls' PG in Chennai",
-  description: "Lucky girls' and women's hostels in Tambaram, Velachery, Puzhuthivakkam and Ashok Nagar. Girls-only shared rooms with homely food, Wi-Fi, CCTV and a warden, from ₹6,500 a month.",
+  description,
   alternates: { canonical: "/womens-hostels" },
-  openGraph: { url: "/womens-hostels", title: "Women's Hostels and Girls' PG in Chennai | Lucky Hostels", description: "Lucky girls' and women's hostels in Tambaram, Velachery, Puzhuthivakkam and Ashok Nagar. Girls-only shared rooms with homely food, Wi-Fi, CCTV and a warden, from ₹6,500 a month." },
+  openGraph: { url: "/womens-hostels", title: "Women's Hostels and Girls' PG in Chennai | Lucky Hostels", description },
 };
 
-export default function Page() {
-  const items = hostels.filter((h) => h.gender === "women");
+export default async function Page() {
+  const inventory = await getInventory();
   return (
     <>
       <PageIntro crumbs={[{ label: "Women's Hostels", href: "/womens-hostels" }]} title={["Women's hostels", "and girls' PG"]}>
-        <p>A girls-only hostel at each of our four branches: Tambaram, Velachery, Puzhuthivakkam and Ashok Nagar. Each has CCTV, round-the-clock security and a warden on site.</p>
+        <p>{inWords(items.length).replace(/^./, (c) => c.toUpperCase())} girls-only hostels: {placeList}. Each has CCTV, round-the-clock security and a warden on site.</p>
       </PageIntro>
       <section className="wrap section pt-16 md:pt-24" aria-label="Women's Hostels">
-        <PropertyRows items={items} />
+        <PropertyRows items={items} inventory={inventory} />
       </section>
       <section className="section bg-paper-2" aria-labelledby="rates-title">
         <div className="wrap grid-12 gap-y-12">
@@ -30,10 +36,10 @@ export default function Page() {
             <h2 id="rates-title" className="text-head">
               What it costs
             </h2>
-            <p className="mt-6 max-w-[38ch]">The same monthly rate card applies at all four branches, with food or without.</p>
+            <p className="mt-6 max-w-[38ch]">Monthly rent by room size across our girls&rsquo; hostels, from our hostel records. Ask us whether food is included for the room you like.</p>
           </Reveal>
           <Reveal className="col-span-12 lg:col-span-7 lg:col-start-6" delay={0.1}>
-            <RateCard />
+            <RentTable inventory={inventory} hostels={items} />
           </Reveal>
         </div>
       </section>

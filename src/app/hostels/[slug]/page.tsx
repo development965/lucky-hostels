@@ -8,12 +8,12 @@ import { CtaRow } from "@/components/CtaRow";
 import { Faq } from "@/components/Faq";
 import { Gallery } from "@/components/Gallery";
 import { JsonLd } from "@/components/JsonLd";
-import { RateCard } from "@/components/RateCard";
+import { RoomList } from "@/components/RoomList";
 import { Reveal, Stagger, StaggerItem, Unmask } from "@/components/Reveal";
 import { VisitForm } from "@/components/VisitForm";
-import { formatUpdated, totalBeds } from "@/lib/availability";
-import { amenityLabels, faqs, fullAddress, genderLabel, getHostel, hostels, photos, roomPhotos, startingPrice, type Faq as FaqItem, type Hostel } from "@/lib/data/hostels";
-import { getAvailability } from "@/lib/services/availability";
+import { formatUpdated, freeBeds, highestRent, lowestRent, rentText, roomsOf, sharingLabel, type RoomType } from "@/lib/availability";
+import { amenityLabels, faqs, fullAddress, genderLabel, getHostel, hostels, photos, roomPhotos, type Faq as FaqItem, type Hostel } from "@/lib/data/hostels";
+import { getInventory } from "@/lib/services/availability";
 import { inr, mapsDirections, mapsEmbed, mapsSearch, site } from "@/lib/site";
 
 export function generateStaticParams() {
@@ -31,18 +31,25 @@ export async function generateMetadata({ params }: PageProps<"/hostels/[slug]">)
   };
 }
 
-function propertyFaqs(h: Hostel): FaqItem[] {
+function propertyFaqs(h: Hostel, rooms: RoomType[]): FaqItem[] {
   const who = h.gender === "men" ? "boys and men" : "women";
   return [
     { q: `Where exactly is the ${h.area} hostel?`, a: `${fullAddress(h)}. Use the map on this page for directions from your college or office.`, verified: true },
     { q: `Who can stay at the ${h.area} hostel?`, a: `This hostel is for ${who} only: students and working professionals.`, verified: true },
-    {
-      q: `How much is the rent at ${h.area}?`,
-      a: `Our published rate card is ${inr(6500)} a month for 6 sharing without food, ${inr(7000)} for 4 sharing without food and ${inr(8000)} for 4 sharing with food. We confirm the exact rate and free beds for ${h.area} when you enquire.`,
-      verified: true,
-    },
+    ...(rooms.some((r) => r.rentFrom !== null)
+      ? [
+          {
+            q: `How much is the rent at ${h.area}?`,
+            a: `${rooms
+              .filter((r) => r.rentFrom !== null)
+              .map((r) => `${sharingLabel(r.sharing)}: ${rentText(r, inr)} a month`)
+              .join("; ")}. Ask whether food is included for the room you want, and we will confirm the deposit before you pay anything.`,
+            verified: true,
+          },
+        ]
+      : []),
     ...(h.mealsPerDay
-      ? [{ q: "How many meals are served?", a: `${h.mealsPerDay === 3 ? "Three" : h.mealsPerDay} homely meals a day on the with-food plan.`, verified: true }]
+      ? [{ q: "How many meals are served?", a: `${h.mealsPerDay === 3 ? "Three" : h.mealsPerDay} homely meals a day, as listed on this hostel's notice.`, verified: true }]
       : []),
     ...(h.amenities.includes("ac")
       ? [{ q: "Are AC rooms available?", a: "Yes, this hostel has both AC and non-AC rooms. The AC rate is not on our rate card, so please ask for it.", verified: true }]
@@ -55,8 +62,11 @@ export default async function HostelPage({ params }: PageProps<"/hostels/[slug]"
   const { slug } = await params;
   const h = getHostel(slug);
   if (!h) notFound();
-  const availability = await getAvailability();
-  const free = totalBeds(availability, h);
+  const inventory = await getInventory();
+  const rooms = roomsOf(inventory, h.slug);
+  const free = freeBeds(rooms);
+  const from = lowestRent(rooms);
+  const to = highestRent(rooms);
   const gallery = [h.cover, ...roomPhotos.filter((p) => p.src !== h.cover.src)];
   const second = h.areaPhoto.src === h.cover.src ? photos.window : h.areaPhoto;
   const secondIsOurs = second.src === photos.exterior.src || second.src === photos.window.src;
@@ -83,13 +93,13 @@ export default async function HostelPage({ params }: PageProps<"/hostels/[slug]"
             </p>
           </div>
           <div className="fade-up col-span-12 lg:col-span-4 lg:col-start-9" style={{ "--i": 2 } as React.CSSProperties}>
-            <p className="font-display text-title tabular-nums">From {inr(startingPrice)} a month</p>
+            <p className="font-display text-title tabular-nums">{from === null ? "Rent on request" : `From ${inr(from)} a month`}</p>
             <p className="mt-1 text-small text-ink-soft">
               {free === null
-                ? "Published rate card. Call or WhatsApp to check free beds."
+                ? "Call or WhatsApp to check free beds."
                 : free === 0
-                  ? "All beds are taken right now. Ask us about the waiting list."
-                  : `${free} ${free === 1 ? "bed" : "beds"} free${availability.sample ? " (sample data)" : `, updated ${formatUpdated(availability.updated) ?? "recently"}`}.`}
+                  ? "All beds are taken right now. Ask us about the next one to free up."
+                  : `${free} ${free === 1 ? "bed" : "beds"} free, live from our hostel records (checked ${formatUpdated(inventory.updated) ?? "just now"}).`}
             </p>
             <div className="mt-5">
               <CtaRow area={h.area} slug={h.slug} />
@@ -152,10 +162,8 @@ export default async function HostelPage({ params }: PageProps<"/hostels/[slug]"
               <StaggerItem>
                 <h3 className="text-title">Food</h3>
                 <p className="mt-4">
-                  {h.mealsPerDay
-                    ? `${h.mealsPerDay === 3 ? "Three" : h.mealsPerDay} homely meals a day on the with-food plan. `
-                    : "Homely food on the with-food plan. "}
-                  Prefer to eat out? Every room type is also offered without food. Ask us for this week&rsquo;s menu and meal timings.
+                  {h.mealsPerDay ? `${h.mealsPerDay === 3 ? "Three" : h.mealsPerDay} homely meals a day. ` : "Homely food, cooked fresh. "}
+                  Ask us whether food is included in the rent for your room, and for this week&rsquo;s menu and meal timings.
                 </p>
               </StaggerItem>
               <StaggerItem>
@@ -181,12 +189,12 @@ export default async function HostelPage({ params }: PageProps<"/hostels/[slug]"
               Rooms and monthly rent
             </h2>
             <p className="mt-6 max-w-[38ch]">
-              This is the Lucky Hostels rate card. Tell us which room you want at {h.area} and we will confirm the rent, the deposit and the free beds.
-              {h.amenities.includes("ac") ? " AC rooms are available here at a separate rate." : ""}
+              Every room size at this hostel, with its monthly rent and the beds free right now, taken from our hostel records. We confirm the rent, food and the deposit when you enquire.
+              {h.amenities.includes("ac") ? " AC rooms are available here: ask for the AC rate." : ""}
             </p>
           </Reveal>
           <Reveal className="col-span-12 lg:col-span-7 lg:col-start-6" delay={0.1}>
-            <RateCard hostel={h} availability={availability} />
+            <RoomList hostel={h} rooms={rooms} />
           </Reveal>
         </div>
       </section>
@@ -228,7 +236,7 @@ export default async function HostelPage({ params }: PageProps<"/hostels/[slug]"
             {!h.addressVerified && (
               <StaggerItem>
                 <p className="mt-3 max-w-[40ch] text-small text-white/75">
-                  This is our {h.area} branch address. Ask us for the exact door of the {h.category.toLowerCase()} when you call.
+                  Call or WhatsApp us for the exact address and directions to this hostel.
                 </p>
               </StaggerItem>
             )}
@@ -310,7 +318,7 @@ export default async function HostelPage({ params }: PageProps<"/hostels/[slug]"
             </h2>
           </Reveal>
           <Reveal className="col-span-12 lg:col-span-8" delay={0.1}>
-            <Faq items={propertyFaqs(h)} />
+            <Faq items={propertyFaqs(h, rooms)} />
           </Reveal>
         </div>
       </section>
@@ -326,14 +334,14 @@ export default async function HostelPage({ params }: PageProps<"/hostels/[slug]"
           image: `${site.url}${h.cover.src}`,
           telephone: "+917825829272",
           email: site.email,
-          priceRange: `${inr(6500)} to ${inr(8000)} per month`,
+          ...(from !== null ? { priceRange: to !== null && to !== from ? `${inr(from)} to ${inr(to)} per month` : `${inr(from)} per month` } : {}),
           parentOrganization: { "@id": `${site.url}/#organization` },
           address: {
             "@type": "PostalAddress",
             streetAddress: h.addressLines.slice(0, -1).join(", "),
             addressLocality: "Chennai",
             addressRegion: "Tamil Nadu",
-            postalCode: h.postalCode,
+            ...(h.postalCode ? { postalCode: h.postalCode } : {}),
             addressCountry: "IN",
           },
           hasMap: mapsSearch(h.mapQuery),

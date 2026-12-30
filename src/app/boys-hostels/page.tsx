@@ -3,26 +3,32 @@ import { ClosingCta } from "@/components/ClosingCta";
 import { Faq } from "@/components/Faq";
 import { PageIntro } from "@/components/PageIntro";
 import { PropertyRows } from "@/components/PropertyRows";
-import { RateCard } from "@/components/RateCard";
+import { RentTable } from "@/components/RentTable";
 import { Reveal } from "@/components/Reveal";
-import { faqs, hostels } from "@/lib/data/hostels";
+import { faqs, hostels, inWords } from "@/lib/data/hostels";
+import { getInventory } from "@/lib/services/availability";
+
+const items = hostels.filter((h) => h.gender === "men");
+const places = items.map((h) => h.area);
+const placeList = `${places.slice(0, -1).join(", ")} and ${places.at(-1)}`;
+const description = `Lucky boys' hostels and men's PG in ${placeList}, Chennai. Shared and single rooms with homely food, Wi-Fi and CCTV, with the rent and free beds for every room.`;
 
 export const metadata: Metadata = {
   title: "Boys' Hostels and Men's PG in Chennai",
-  description: "Lucky boys' hostels and men's PG in Tambaram, Velachery, Puzhuthivakkam and Ashok Nagar. Shared rooms with homely food, Wi-Fi and CCTV, from ₹6,500 a month.",
+  description,
   alternates: { canonical: "/boys-hostels" },
-  openGraph: { url: "/boys-hostels", title: "Boys' Hostels and Men's PG in Chennai | Lucky Hostels", description: "Lucky boys' hostels and men's PG in Tambaram, Velachery, Puzhuthivakkam and Ashok Nagar. Shared rooms with homely food, Wi-Fi and CCTV, from ₹6,500 a month." },
+  openGraph: { url: "/boys-hostels", title: "Boys' Hostels and Men's PG in Chennai | Lucky Hostels", description },
 };
 
-export default function Page() {
-  const items = hostels.filter((h) => h.gender === "men");
+export default async function Page() {
+  const inventory = await getInventory();
   return (
     <>
       <PageIntro crumbs={[{ label: "Boys' Hostels", href: "/boys-hostels" }]} title={["Boys' hostels", "and men's PG"]}>
-        <p>A hostel for boys and men at each of our four branches: Tambaram, Velachery, Puzhuthivakkam and Ashok Nagar. All of them suit students and working men alike.</p>
+        <p>{inWords(items.length).replace(/^./, (c) => c.toUpperCase())} hostels for boys and men: {placeList}. All of them suit students and working men alike.</p>
       </PageIntro>
       <section className="wrap section pt-16 md:pt-24" aria-label="Boys' Hostels">
-        <PropertyRows items={items} />
+        <PropertyRows items={items} inventory={inventory} />
       </section>
       <section className="section bg-paper-2" aria-labelledby="rates-title">
         <div className="wrap grid-12 gap-y-12">
@@ -30,10 +36,10 @@ export default function Page() {
             <h2 id="rates-title" className="text-head">
               What it costs
             </h2>
-            <p className="mt-6 max-w-[38ch]">The same monthly rate card applies at all four branches. Tambaram also has AC rooms at a separate rate: ask us for it.</p>
+            <p className="mt-6 max-w-[38ch]">Monthly rent by room size across our boys&rsquo; hostels, from our hostel records. Tambaram also has AC rooms: ask us for the AC rate.</p>
           </Reveal>
           <Reveal className="col-span-12 lg:col-span-7 lg:col-start-6" delay={0.1}>
-            <RateCard />
+            <RentTable inventory={inventory} hostels={items} />
           </Reveal>
         </div>
       </section>

@@ -8,10 +8,11 @@ import { Gallery } from "@/components/Gallery";
 import { HeroSearch } from "@/components/HeroSearch";
 import { HostelCards } from "@/components/HostelCards";
 import { JsonLd } from "@/components/JsonLd";
-import { RateCard } from "@/components/RateCard";
+import { RentTable } from "@/components/RentTable";
 import { Reveal, Stagger, StaggerItem } from "@/components/Reveal";
-import { branches, faqs, hostels, photos, roomPhotos, startingPrice, testimonials } from "@/lib/data/hostels";
-import { getAvailability } from "@/lib/services/availability";
+import { allRooms, freeBeds, lowestRent, sharingRange } from "@/lib/availability";
+import { areas, areaSummary, faqs, hostels, inWords, photos, roomPhotos, testimonials } from "@/lib/data/hostels";
+import { getInventory } from "@/lib/services/availability";
 import { inr, site, waLink, waMessages } from "@/lib/site";
 
 const amenities = [
@@ -25,38 +26,42 @@ const amenities = [
   { icon: BedDouble, label: "Furnished rooms" },
 ];
 
-const features = [
+const featuresFor = (from: number | null, range: string | null) => [
   {
     word: "Affordable",
     tint: "bg-[#e3f3fd]",
     photo: photos.lockers,
     title: "Easy on the pocket",
-    body: `A bed starts at ${inr(startingPrice)} a month, and every rate we publish is printed on this site, so you know the number before you call.`,
-    points: ["4 and 6 sharing rooms", "With food or without", "Monthly plans"],
-    cta: { href: "#pricing", label: "See the rate card" },
+    body: `${from === null ? "Every rent" : `A bed starts at ${inr(from)} a month, and every rent`} is on this site, room by room, so you know the number before you call.`,
+    points: [range ? `${range} rooms` : "Shared and single rooms", "Monthly rent", "Free beds shown live"],
+    cta: { href: "#pricing", label: "See rents by room" },
   },
   {
     word: "Homely",
     tint: "bg-[#fff3d6]",
     photo: photos.corner,
     title: "Food that tastes like home",
-    body: "Fresh, hygienic meals cooked with care. Take a plan with food, or one without if you would rather sort out your own.",
-    points: ["Homely, hygienic meals", `Food adds ${inr(1000)} on a 4-sharing bed`, "Ask us for this week's menu"],
-    cta: { href: "/hostels?food=with", label: "Rooms with food" },
+    body: "Fresh, hygienic meals cooked with care. Ask us whether food is in the rent for the room you like, and for this week's menu.",
+    points: ["Homely, hygienic meals", "Three meals a day at Tambaram", "Ask us for this week's menu"],
+    cta: { href: "/contact", label: "Ask about food" },
   },
   {
     word: "Safe",
     tint: "bg-[#e3f6ec]",
     photo: photos.exterior,
     title: "Safe, for you and your parents",
-    body: "CCTV, round-the-clock security and a dedicated warden at each hostel. Boys and girls stay in separate hostels at every branch.",
+    body: "CCTV, round-the-clock security and a dedicated warden at each hostel. Boys and girls stay in separate hostels.",
     points: ["Separate boys' and girls' hostels", "Warden on site", "One number for families"],
     cta: { href: "/parents", label: "For parents" },
   },
 ];
 
 export default async function Home() {
-  const availability = await getAvailability();
+  const inventory = await getInventory();
+  const rooms = allRooms(inventory);
+  const from = lowestRent(rooms);
+  const free = inventory.live ? freeBeds(rooms) : null;
+  const features = featuresFor(from, sharingRange(rooms));
 
   return (
     <>
@@ -67,7 +72,7 @@ export default async function Home() {
         <div className="wrap grid gap-10 pb-36 pt-32 md:pb-44 md:pt-44 lg:grid-cols-[1fr_auto] lg:items-center">
           <div>
             <p className="fade-up inline-flex rounded-full bg-white/15 px-4 py-1.5 text-small font-semibold" style={{ "--i": -2 } as React.CSSProperties}>
-              Boys&rsquo; and girls&rsquo; hostels at 4 Chennai branches
+              {hostels.length} boys&rsquo; and girls&rsquo; hostels across Chennai
             </p>
             <h1 className="mt-5 text-[7.6vw] font-bold leading-[1.08] tracking-[-0.025em] sm:text-display">
               <span className="mask-line">
@@ -96,10 +101,10 @@ export default async function Home() {
           </div>
           <dl className="fade-up grid grid-cols-4 gap-2 rounded-panel bg-ink/55 p-4 text-center lg:grid-cols-1 lg:gap-5 lg:px-7 lg:py-8" style={{ "--i": 4 } as React.CSSProperties}>
             {[
-              [String(branches.length), "Chennai branches"],
-              [String(hostels.length), "Boys' and girls' hostels"],
-              [inr(startingPrice), "Starting rent a month"],
-              ["24/7", "Security"],
+              [String(hostels.length), "Hostels in Chennai"],
+              [String(areas.length), "Neighbourhoods"],
+              [from === null ? "Ask us" : inr(from), "Starting rent a month"],
+              free === null ? ["24/7", "Security"] : [String(free), "Beds free right now"],
             ].map(([n, l]) => (
               <div key={l}>
                 <dd className="font-display text-[clamp(1.125rem,1rem+1vw,1.75rem)] font-semibold tabular-nums">{n}</dd>
@@ -113,25 +118,25 @@ export default async function Home() {
       {/* Search bar overlapping the hero */}
       <div className="wrap relative z-10 -mt-24 md:-mt-16">
         <div className="fade-up mx-auto max-w-5xl" style={{ "--i": 5 } as React.CSSProperties}>
-          <HeroSearch />
+          <HeroSearch inventory={inventory} />
         </div>
       </div>
 
       {/* 2. Branches */}
       <section className="wrap pt-16 md:pt-20" aria-labelledby="branches-title">
         <h2 id="branches-title" className="sr-only">
-          Our branches
+          Our neighbourhoods
         </h2>
-        <Stagger className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-          {branches.map((b) => (
-            <StaggerItem key={b.id}>
-              <Link href={`/hostels?area=${b.id}`} className="card card-hover group flex items-center gap-4 p-3 pr-4">
-                <span className="relative h-16 w-16 shrink-0 overflow-hidden rounded-2xl sm:h-20 sm:w-20">
-                  <Image src={b.areaPhoto.src} alt="" fill sizes="80px" className="object-cover transition-transform duration-700 group-hover:scale-110" />
+        <Stagger className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-5">
+          {areas.map((a) => (
+            <StaggerItem key={a.id}>
+              <Link href={`/hostels?area=${a.id}`} className="card card-hover group flex items-center gap-3 p-3 pr-4">
+                <span className="relative h-14 w-14 shrink-0 overflow-hidden rounded-2xl sm:h-16 sm:w-16">
+                  <Image src={a.photo.src} alt="" fill sizes="64px" className="object-cover transition-transform duration-700 group-hover:scale-110" />
                 </span>
                 <span className="min-w-0">
-                  <span className="block truncate font-display font-semibold sm:text-[1.125rem]">{b.area}</span>
-                  <span className="block text-[0.8125rem] text-ink-soft sm:text-small">Boys · Girls</span>
+                  <span className="block truncate font-display font-semibold sm:text-[1.0625rem]">{a.name}</span>
+                  <span className="block text-[0.8125rem] leading-snug text-ink-soft">{areaSummary(a.id)}</span>
                 </span>
               </Link>
             </StaggerItem>
@@ -151,10 +156,12 @@ export default async function Home() {
             </h2>
           </StaggerItem>
           <StaggerItem>
-            <p className="mt-4 text-ink-soft">Every branch has a boys&rsquo; hostel and a girls&rsquo; hostel. Pick yours to see rooms, rent and what is free.</p>
+            <p className="mt-4 text-ink-soft">
+              {inWords(hostels.filter((h) => h.gender === "men").length).replace(/^./, (c) => c.toUpperCase())} boys&rsquo; hostels and {inWords(hostels.filter((h) => h.gender === "women").length)} girls&rsquo; hostels. Pick yours to see its rooms, rent and free beds.
+            </p>
           </StaggerItem>
         </Stagger>
-        <HostelCards availability={availability} />
+        <HostelCards inventory={inventory} />
         <div className="mt-10 text-center">
           <Link href="/hostels" className="link inline-flex items-center gap-1.5">
             Search and compare all rooms
@@ -164,7 +171,7 @@ export default async function Home() {
       </section>
 
       {/* 4. Availability */}
-      {/* <section id="availability" className="section scroll-mt-10 bg-paper-2" aria-labelledby="availability-title">
+      <section id="availability" className="section scroll-mt-10 bg-paper-2" aria-labelledby="availability-title">
         <div className="wrap">
           <Stagger className="mx-auto mb-8 max-w-2xl text-center">
             <StaggerItem>
@@ -180,10 +187,10 @@ export default async function Home() {
             </StaggerItem>
           </Stagger>
           <Reveal>
-            <AvailabilityBoard availability={availability} />
+            <AvailabilityBoard inventory={inventory} />
           </Reveal>
         </div>
-      </section> */}
+      </section>
 
       {/* 5. Amenities */}
       <section className="section wrap" aria-labelledby="amenities-title">
@@ -197,7 +204,7 @@ export default async function Home() {
             </h2>
           </StaggerItem>
           <StaggerItem>
-            <p className="mt-4 text-ink-soft">At every Lucky hostel. Some branches add AC rooms, attached bathrooms, geysers and purified water.</p>
+            <p className="mt-4 text-ink-soft">At every Lucky hostel. Tambaram adds AC rooms, housekeeping, geysers and purified water.</p>
           </StaggerItem>
         </Stagger>
         <Stagger className="mx-auto grid max-w-5xl grid-cols-2 overflow-hidden rounded-panel md:grid-cols-4">
@@ -269,25 +276,25 @@ export default async function Home() {
         <div className="wrap py-16 text-center md:py-24">
           <Reveal>
             <h2 id="numbers-title" className="text-head">
-              One Lucky family, <span className="text-sky">four neighbourhoods</span>
+              One Lucky family, <span className="text-sky">{inWords(areas.length)} neighbourhoods</span>
             </h2>
           </Reveal>
           <Stagger className="mx-auto mt-10 grid max-w-4xl grid-cols-2 gap-y-10 md:mt-14 md:grid-cols-4">
             <StaggerItem>
               <p className="font-display text-[clamp(2.25rem,5vw,3.5rem)] font-semibold leading-none text-sky">
-                <Counter value={branches.length} />
-              </p>
-              <p className="mt-2 text-white/80">Branches in Chennai</p>
-            </StaggerItem>
-            <StaggerItem>
-              <p className="font-display text-[clamp(2.25rem,5vw,3.5rem)] font-semibold leading-none text-sky">
                 <Counter value={hostels.length} />
               </p>
-              <p className="mt-2 text-white/80">Boys&rsquo; and girls&rsquo; hostels</p>
+              <p className="mt-2 text-white/80">Hostels in Chennai</p>
             </StaggerItem>
             <StaggerItem>
               <p className="font-display text-[clamp(2.25rem,5vw,3.5rem)] font-semibold leading-none text-sky">
-                <Counter value={startingPrice} prefix="₹" />
+                <Counter value={areas.length} />
+              </p>
+              <p className="mt-2 text-white/80">Neighbourhoods</p>
+            </StaggerItem>
+            <StaggerItem>
+              <p className="font-display text-[clamp(2.25rem,5vw,3.5rem)] font-semibold leading-none text-sky">
+                {from === null ? "Ask" : <Counter value={from} prefix="₹" />}
               </p>
               <p className="mt-2 text-white/80">Starting rent a month</p>
             </StaggerItem>
@@ -311,14 +318,14 @@ export default async function Home() {
             </h2>
           </StaggerItem>
           <StaggerItem>
-            <p className="mt-4 text-ink-soft">The rent covers your bed in a furnished room and the hostel&rsquo;s amenities: Wi-Fi, power backup, security and laundry.</p>
+            <p className="mt-4 text-ink-soft">Monthly rent by room size, from our hostel records. It covers your bed in a furnished room and the hostel&rsquo;s amenities: Wi-Fi, power backup, security and laundry.</p>
           </StaggerItem>
         </Stagger>
         <Reveal className="card mx-auto max-w-4xl p-6 md:p-10">
-          <RateCard />
+          <RentTable inventory={inventory} hostels={hostels} />
         </Reveal>
         <p className="mx-auto mt-6 max-w-2xl text-center text-small text-ink-soft">
-          The deposit, AC room rates and any extra charges are not on our rate card. We tell you all three before you pay anything.
+          Rents vary a little between hostels and rooms. We confirm the exact rent, whether food is included and the deposit before you pay anything.
         </p>
       </section>
 

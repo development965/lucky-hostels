@@ -14,7 +14,7 @@ const message = z.string().trim().max(600, "Please keep it under 600 characters"
 export const enquirySchema = z.object({
   gender: z.enum(["men", "women"], { error: "Choose who the room is for" }),
   hostel: z.enum(slugs, { error: "Choose a location" }),
-  sharing: z.enum(["4", "6", "any"], { error: "Choose a room type" }),
+  sharing: z.string({ error: "Choose a room type" }).regex(/^(any|[1-9]\d?)$/, "Choose a room type"),
   food: z.enum(["with", "without", "any"]),
   name,
   phone,

@@ -1,0 +1,302 @@
+{
+ "updated": "2026-11-17T00:00:00.000Z",
+ "live": false,
+ "hostels": {
+  "puzhuthivakkam-womens-hostel": [
+   {
+    "sharing": 2,
+    "rentFrom": 6000,
+    "rentTo": 6000,
+    "rooms": 1,
+    "beds": 2,
+    "free": null
+   },
+   {
+    "sharing": 4,
+    "rentFrom": 8500,
+    "rentTo": 9500,
+    "rooms": 4,
+    "beds": 16,
+    "free": null
+   },
+   {
+    "sharing": 6,
+    "rentFrom": 6500,
+    "rentTo": 7500,
+    "rooms": 8,
+    "beds": 48,
+    "free": null
+   },
+   {
+    "sharing": 8,
+    "rentFrom": 6000,
+    "rentTo": 6000,
+    "rooms": 1,
+    "beds": 8,
+    "free": null
+   }
+  ],
+  "velachery-phase-2-girls-hostel": [
+   {
+    "sharing": 4,
+    "rentFrom": 8000,
+    "rentTo": 8000,
+    "rooms": 3,
+    "beds": 12,
+    "free": null
+   },
+   {
+    "sharing": 6,
+    "rentFrom": 7000,
+    "rentTo": 7000,
+    "rooms": 2,
+    "beds": 12,
+    "free": null
+   }
+  ],
+  "tambaram-boys-hostel": [
+   {
+    "sharing": 2,
+    "rentFrom": 8500,
+    "rentTo": 10000,
+    "rooms": 2,
+    "beds": 4,
+    "free": null
+   },
+   {
+    "sharing": 3,
+    "rentFrom": 8000,
+    "rentTo": 8000,
+    "rooms": 1,
+    "beds": 3,
+    "free": null
+   },
+   {
+    "sharing": 4,
+    "rentFrom": 8000,
+    "rentTo": 8000,
+    "rooms": 1,
+    "beds": 4,
+    "free": null
+   },
+   {
+    "sharing": 6,
+    "rentFrom": 7000,
+    "rentTo": 8000,
+    "rooms": 2,
+    "beds": 12,
+    "free": null
+   },
+   {
+    "sharing": 8,
+    "rentFrom": 7000,
+    "rentTo": 8000,
+    "rooms": 3,
+    "beds": 24,
+    "free": null
+   },
+   {
+    "sharing": 10,
+    "rentFrom": 6750,
+    "rentTo": 6750,
+    "rooms": 2,
+    "beds": 20,
+    "free": null
+   },
+   {
+    "sharing": 12,
+    "rentFrom": 7500,
+    "rentTo": 7500,
+    "rooms": 1,
+    "beds": 12,
+    "free": null
+   }
+  ],
+  "tambaram-sanatorium-boys-hostel": [
+   {
+    "sharing": 4,
+    "rentFrom": 6500,
+    "rentTo": 7000,
+    "rooms": 3,
+    "beds": 12,
+    "free": null
+   },
+   {
+    "sharing": 6,
+    "rentFrom": 6000,
+    "rentTo": 6500,
+    "rooms": 7,
+    "beds": 42,
+    "free": null
+   },
+   {
+    "sharing": 8,
+    "rentFrom": 6500,
+    "rentTo": 6500,
+    "rooms": 1,
+    "beds": 8,
+    "free": null
+   }
+  ],
+  "velachery-girls-hostel": [
+   {
+    "sharing": 2,
+    "rentFrom": 8000,
+    "rentTo": 8000,
+    "rooms": 3,
+    "beds": 6,
+    "free": null
+   },
+   {
+    "sharing": 4,
+    "rentFrom": 7000,
+    "rentTo": 7500,
+    "rooms": 9,
+    "beds": 36,
+    "free": null
+   },
+   {
+    "sharing": 5,
+    "rentFrom": 6500,
+    "rentTo": 6500,
+    "rooms": 1,
+    "beds": 5,
+    "free": null
+   },
+   {
+    "sharing": 6,
+    "rentFrom": 7000,
+    "rentTo": 7000,
+    "rooms": 3,
+    "beds": 18,
+    "free": null
+   }
+  ],
+  "jafferkhanpet-boys-hostel": [
+   {
+    "sharing": 1,
+    "rentFrom": 8000,
+    "rentTo": 8000,
+    "rooms": 6,
+    "beds": 6,
+    "free": null
+   },
+   {
+    "sharing": 4,
+    "rentFrom": 7000,
+    "rentTo": 7000,
+    "rooms": 8,
+    "beds": 32,
+    "free": null
+   },
+   {
+    "sharing": 6,
+    "rentFrom": 6500,
+    "rentTo": 8500,
+    "rooms": 10,
+    "beds": 60,
+    "free": null
+   }
+  ],
+  "ashok-nagar-womens-hostel": [
+   {
+    "sharing": 2,
+    "rentFrom": 7500,
+    "rentTo": 8000,
+    "rooms": 4,
+    "beds": 8,
+    "free": null
+   },
+   {
+    "sharing": 3,
+    "rentFrom": 9000,
+    "rentTo": 9000,
+    "rooms": 1,
+    "beds": 3,
+    "free": null
+   },
+   {
+    "sharing": 4,
+    "rentFrom": 7500,
+    "rentTo": 9000,
+    "rooms": 4,
+    "beds": 16,
+    "free": null
+   },
+   {
+    "sharing": 5,
+    "rentFrom": 8500,
+    "rentTo": 8500,
+    "rooms": 1,
+    "beds": 5,
+    "free": null
+   },
+   {
+    "sharing": 6,
+    "rentFrom": 7500,
+    "rentTo": 8500,
+    "rooms": 3,
+    "beds": 18,
+    "free": null
+   },
+   {
+    "sharing": 8,
+    "rentFrom": 7500,
+    "rentTo": 7500,
+    "rooms": 1,
+    "beds": 8,
+    "free": null
+   },
+   {
+    "sharing": 10,
+    "rentFrom": 7500,
+    "rentTo": 7500,
+    "rooms": 1,
+    "beds": 10,
+    "free": null
+   },
+   {
+    "sharing": 12,
+    "rentFrom": 8000,
+    "rentTo": 8000,
+    "rooms": 1,
+    "beds": 12,
+    "free": null
+   }
+  ],
+  "mepz-tambaram-boys-hostel": [
+   {
+    "sharing": 2,
+    "rentFrom": 6500,
+    "rentTo": 7000,
+    "rooms": 2,
+    "beds": 4,
+    "free": null
+   },
+   {
+    "sharing": 4,
+    "rentFrom": 6000,
+    "rentTo": 6500,
+    "rooms": 3,
+    "beds": 12,
+    "free": null
+   },
+   {
+    "sharing": 6,
+    "rentFrom": 6500,
+    "rentTo": 6500,
+    "rooms": 2,
+    "beds": 12,
+    "free": null
+   },
+   {
+    "sharing": 8,
+    "rentFrom": 6000,
+    "rentTo": 6000,
+    "rooms": 1,
+    "beds": 8,
+    "free": null
+   }
+  ]
+ }
+}

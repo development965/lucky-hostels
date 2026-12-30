@@ -6,24 +6,24 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
-import { bedsFor, formatUpdated, statusText, type AvailabilityMap } from "@/lib/availability";
-import { amenityLabels, branches, fullAddress, genderLabel, planName, type AmenityKey, type Hostel, type RoomPlan } from "@/lib/data/hostels";
+import { formatUpdated, rentText, sharingLabel, statusText, type Inventory, type RoomType } from "@/lib/availability";
+import { amenityLabels, areas, fullAddress, genderLabel, type AmenityKey, type Hostel } from "@/lib/data/hostels";
 import { StatusBadge } from "./StatusBadge";
-import { budgetSteps, emptyFilters, filterableAmenities, fromQuery, search, toQuery, type Filters, type SortKey } from "@/lib/search";
+import { budgetSteps, emptyFilters, filterableAmenities, fromQuery, search, sharingOptions, toQuery, type Filters, type SortKey } from "@/lib/search";
 import { inr, waLink, waMessages } from "@/lib/site";
 
 const ease = [0.16, 1, 0.3, 1] as const;
 const MAX_COMPARE = 3;
 
 /** Finder whose state lives in the URL, so a search can be shared, bookmarked and reached from the hero. */
-export function FinderFromUrl({ availability }: { availability: AvailabilityMap }) {
+export function FinderFromUrl({ inventory }: { inventory: Inventory }) {
   const params = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
   const filters = fromQuery(new URLSearchParams(params.toString()));
   return (
     <FinderView
-      availability={availability}
+      inventory={inventory}
       anchorId="results"
       filters={filters}
       onChange={(f) => {
@@ -35,13 +35,13 @@ export function FinderFromUrl({ availability }: { availability: AvailabilityMap 
 }
 
 /** Finder with its own state, for embedding in a page (and as the no-JavaScript / loading fallback). */
-export function Finder({ initial = emptyFilters, limit, availability }: { initial?: Filters; limit?: number; availability: AvailabilityMap }) {
+export function Finder({ initial = emptyFilters, limit, inventory }: { initial?: Filters; limit?: number; inventory: Inventory }) {
   const [filters, setFilters] = useState(initial);
-  return <FinderView filters={filters} onChange={setFilters} limit={limit} availability={availability} />;
+  return <FinderView filters={filters} onChange={setFilters} limit={limit} inventory={inventory} />;
 }
 
-type Pick = { hostel: Hostel; plan: RoomPlan };
-const pickId = (p: Pick) => `${p.hostel.slug}:${p.plan.id}`;
+type Pick = { hostel: Hostel; room: RoomType };
+const pickId = (p: Pick) => `${p.hostel.slug}:${p.room.sharing}`;
 
 function Group({ legend, children }: { legend: string; children: React.ReactNode }) {
   return (
@@ -66,16 +66,16 @@ function FinderView({
   onChange,
   limit,
   anchorId,
-  availability,
+  inventory,
 }: {
   filters: Filters;
   onChange: (f: Filters) => void;
   limit?: number;
   anchorId?: string;
-  availability: AvailabilityMap;
+  inventory: Inventory;
 }) {
-  const hasData = Object.keys(availability.hostels).length > 0;
-  const results = search(f, availability);
+  const hasData = inventory.live;
+  const results = search(f, inventory);
   const shown = limit ? results.slice(0, limit) : results;
   const [picks, setPicks] = useState<Pick[]>([]);
   const [comparing, setComparing] = useState(false);
@@ -84,7 +84,7 @@ function FinderView({
   const sortId = useId();
   const filtersId = useId();
   const set = (patch: Partial<Filters>) => onChange({ ...f, ...patch });
-  const activeCount = [f.area, f.gender, f.budget, f.sharing, f.food, f.free].filter(Boolean).length + f.amenities.length;
+  const activeCount = [f.area, f.gender, f.budget, f.sharing, f.free].filter(Boolean).length + f.amenities.length;
 
   const toggleAmenity = (a: AmenityKey) => set({ amenities: f.amenities.includes(a) ? f.amenities.filter((x) => x !== a) : [...f.amenities, a] });
   const togglePick = (p: Pick) =>
@@ -129,25 +129,21 @@ function FinderView({
           </Group>
           <Group legend="Preferred location">
             <Chip on={f.area === ""} onClick={() => set({ area: "" })}>
-              All branches
+              All of Chennai
             </Chip>
-            {branches.map((b) => (
-              <Chip key={b.id} on={f.area === b.id} onClick={() => set({ area: b.id })}>
-                {b.area}
+            {areas.map((a) => (
+              <Chip key={a.id} on={f.area === a.id} onClick={() => set({ area: a.id })}>
+                {a.name}
               </Chip>
             ))}
           </Group>
           <Group legend="Room sharing">
-            {([0, 4, 6] as const).map((s) => (
-              <Chip key={s} on={f.sharing === s} onClick={() => set({ sharing: s })}>
-                {s ? `${s} sharing` : "Either"}
-              </Chip>
-            ))}
-          </Group>
-          <Group legend="Food">
-            {(["", "with", "without"] as const).map((v) => (
-              <Chip key={v || "any"} on={f.food === v} onClick={() => set({ food: v })}>
-                {v === "with" ? "Food included" : v === "without" ? "Without food" : "Either"}
+            <Chip on={f.sharing === 0} onClick={() => set({ sharing: 0 })}>
+              Any
+            </Chip>
+            {sharingOptions.map((o) => (
+              <Chip key={o.value} on={f.sharing === o.value} onClick={() => set({ sharing: o.value })}>
+                {o.label}
               </Chip>
             ))}
           </Group>
@@ -206,9 +202,9 @@ function FinderView({
         {results.length === 0 ? (
           <div className="rounded-panel bg-paper-2 p-8 md:p-12">
             <p className="max-w-[44ch] text-lead">
-              {f.budget && f.food === "with"
-                ? `With-food beds start at ${inr(8000)} a month, so nothing fits under ${inr(f.budget)}. Try a higher budget or a room without food.`
-                : "No single hostel has everything you picked. Remove one of the must-haves, or ask us: we may still be able to help."}
+              {f.free
+                ? "No room that fits these choices has a free bed right now. Turn off “Beds free now” to see them anyway, or ask us about the next bed to free up."
+                : "No single hostel has everything you picked. Remove one of the choices, or ask us: we may still be able to help."}
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
               <button type="button" className="btn btn-ink" onClick={() => onChange({ ...emptyFilters, sort: f.sort })}>
@@ -223,7 +219,7 @@ function FinderView({
         ) : (
           <ul className="flex flex-col gap-14 md:gap-20">
             <AnimatePresence mode="popLayout" initial={false}>
-              {shown.map(({ hostel: h, plans }, i) => (
+              {shown.map(({ hostel: h, rooms }, i) => (
                 <motion.li
                   key={h.slug}
                   layout={reduce ? false : "position"}
@@ -259,19 +255,25 @@ function FinderView({
                       </ul>
 
                       <ul className="mt-6 flex flex-col gap-2" aria-label="Rooms that match">
-                        {plans.map((p) => {
-                          const pick = { hostel: h, plan: p };
+                        {rooms.length === 0 && (
+                          <li className="rounded-2xl bg-paper-2 px-4 py-3 text-small">Room types for this hostel are not listed yet. Call or WhatsApp us for rents and free beds.</li>
+                        )}
+                        {rooms.map((p) => {
+                          const pick = { hostel: h, room: p };
                           const picked = picks.some((c) => pickId(c) === pickId(pick));
                           const full = !picked && picks.length >= MAX_COMPARE;
                           return (
-                            <li key={p.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-2xl bg-paper-2 px-4 py-3">
+                            <li key={p.sharing} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-2xl bg-paper-2 px-4 py-3">
                               <div>
                                 <p className="font-semibold">
-                                  {p.sharing} sharing <span className="font-normal text-ink-soft">· {p.food ? "food included" : "without food"}</span>
+                                  {sharingLabel(p.sharing)}{" "}
+                                  <span className="font-normal text-ink-soft">
+                                    · {p.rooms} {p.rooms === 1 ? "room" : "rooms"}
+                                  </span>
                                 </p>
                                 <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-small tabular-nums">
-                                  <span>{p.price === null ? "Rent on request" : <><strong className="text-[1.0625rem]">{inr(p.price)}</strong> a month</>}</span>
-                                  <StatusBadge beds={bedsFor(availability, h.slug, p.id)} />
+                                  <span>{p.rentFrom === null ? "Rent on request" : <><strong className="text-[1.0625rem]">{rentText(p, inr)}</strong> a month</>}</span>
+                                  <StatusBadge beds={p.free} />
                                 </p>
                               </div>
                               <div className="flex gap-2">
@@ -288,10 +290,10 @@ function FinderView({
                                 </button>
                                 <a
                                   className="btn btn-wa btn-sm"
-                                  href={waLink(waMessages.room(p.sharing, p.food, h.area))}
+                                  href={waLink(waMessages.room(p.sharing, h.area))}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  aria-label={`WhatsApp enquiry: ${planName(p)} at ${h.area}`}
+                                  aria-label={`WhatsApp enquiry: ${sharingLabel(p.sharing).toLowerCase()} at ${h.area}`}
                                 >
                                   <MessageCircle size={16} aria-hidden="true" />
                                   Enquire
@@ -302,9 +304,9 @@ function FinderView({
                         })}
                       </ul>
                       <p className="mt-3 text-small text-ink-soft">
-                        {availability.hostels[h.slug]
-                          ? `Availability ${availability.sample ? "is sample data" : `updated ${formatUpdated(availability.updated) ?? "recently"}`}. We confirm your bed when you enquire.`
-                          : "Rents are our published rate card. Call or WhatsApp to check free beds here."}
+                        {inventory.live
+                          ? `Free beds live from our hostel records, checked ${formatUpdated(inventory.updated) ?? "just now"}. We confirm your bed when you enquire.`
+                          : "Rents from our hostel records. Call or WhatsApp to check free beds here."}
                       </p>
                       <div className="mt-6 flex flex-wrap gap-3">
                         <Link href={`/hostels/${h.slug}`} className="btn btn-ink btn-sm">
@@ -357,12 +359,12 @@ function FinderView({
         )}
       </AnimatePresence>
 
-      <AnimatePresence>{comparing && <CompareDialog picks={picks} availability={availability} onClose={() => setComparing(false)} onRemove={togglePick} />}</AnimatePresence>
+      <AnimatePresence>{comparing && <CompareDialog picks={picks} onClose={() => setComparing(false)} onRemove={togglePick} />}</AnimatePresence>
     </div>
   );
 }
 
-function CompareDialog({ picks, availability, onClose, onRemove }: { picks: Pick[]; availability: AvailabilityMap; onClose: () => void; onRemove: (p: Pick) => void }) {
+function CompareDialog({ picks, onClose, onRemove }: { picks: Pick[]; onClose: () => void; onRemove: (p: Pick) => void }) {
   const closeRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     closeRef.current?.focus();
@@ -379,10 +381,10 @@ function CompareDialog({ picks, availability, onClose, onRemove }: { picks: Pick
   }, [picks.length, onClose]);
 
   const rows: { label: string; value: (p: Pick) => React.ReactNode }[] = [
-    { label: "Monthly rent", value: (p) => (p.plan.price === null ? "On request" : <strong className="text-[1.125rem] tabular-nums">{inr(p.plan.price)}</strong>) },
-    { label: "Food", value: (p) => (p.plan.food ? (p.hostel.mealsPerDay ? `Included, ${p.hostel.mealsPerDay} meals a day` : "Included") : "Not included") },
-    { label: "Sharing", value: (p) => `${p.plan.sharing} persons` },
-    { label: "Free beds", value: (p) => statusText(bedsFor(availability, p.hostel.slug, p.plan.id)) },
+    { label: "Monthly rent", value: (p) => (p.room.rentFrom === null ? "On request" : <strong className="text-[1.125rem] tabular-nums">{rentText(p.room, inr)}</strong>) },
+    { label: "Sharing", value: (p) => (p.room.sharing === 1 ? "Room to yourself" : `${p.room.sharing} persons`) },
+    { label: "Free beds", value: (p) => statusText(p.room.free) },
+    { label: "Food", value: (p) => (p.hostel.mealsPerDay ? `${p.hostel.mealsPerDay} meals a day; ask if it is in the rent` : "Ask if it is in the rent") },
     { label: "For", value: (p) => genderLabel(p.hostel.gender) },
     { label: "Address", value: (p) => fullAddress(p.hostel) },
     { label: "AC rooms", value: (p) => (p.hostel.amenities.includes("ac") ? "Available, ask for the AC rate" : "Ask us") },
@@ -425,7 +427,7 @@ function CompareDialog({ picks, availability, onClose, onRemove }: { picks: Pick
                 {picks.map((p) => (
                   <th key={pickId(p)} scope="col" className="pb-4 pr-4 align-bottom">
                     <span className="block font-display text-[1.25rem] font-normal leading-tight">{p.hostel.area}</span>
-                    <span className="block font-normal text-ink-soft">{planName(p.plan)}</span>
+                    <span className="block font-normal text-ink-soft">{sharingLabel(p.room.sharing)}</span>
                   </th>
                 ))}
               </tr>
@@ -450,7 +452,7 @@ function CompareDialog({ picks, availability, onClose, onRemove }: { picks: Pick
                 {picks.map((p) => (
                   <td key={pickId(p)} className="pr-4 pt-5 align-top">
                     <div className="flex flex-col items-start gap-2">
-                      <a className="btn btn-wa btn-sm" href={waLink(waMessages.room(p.plan.sharing, p.plan.food, p.hostel.area))} target="_blank" rel="noopener noreferrer">
+                      <a className="btn btn-wa btn-sm" href={waLink(waMessages.room(p.room.sharing, p.hostel.area))} target="_blank" rel="noopener noreferrer">
                         <MessageCircle size={16} aria-hidden="true" />
                         Enquire
                       </a>

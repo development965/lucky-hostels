@@ -13,7 +13,7 @@ npm run build && npm start   # production
 
 | Path | What it is |
 | --- | --- |
-| `src/lib/data/hostels.ts` | **The only place business facts live**: properties, addresses, rate card, amenities, landmarks, testimonials, FAQ. Edit here and every page, filter, WhatsApp message and structured-data block follows. |
+| `src/lib/data/hostels.ts` | **The only place business facts live**: hostels, addresses, amenities, landmarks, testimonials, FAQ (room types and rents come from the database). Edit here and every page, filter, WhatsApp message and structured-data block follows. |
 | `src/lib/site.ts` | Phone, WhatsApp number, email, navigation, social links, WhatsApp and Google Maps link builders. |
 | `src/lib/search.ts` | Filter and sort logic and the URL format for `/hostels?area=…&for=…&budget=…`. |
 | `src/lib/schemas.ts` | Zod schemas shared by the forms and the API routes. |
@@ -24,42 +24,61 @@ npm run build && npm start   # production
 
 ## Pages
 
-`/` · `/hostels` (search) · `/hostels/[slug]` ×8 · `/boys-hostels` · `/womens-hostels` · `/locations` · `/parents` · `/about` · `/contact` (enquiry wizard) · `/visit` · `/privacy` · `/terms` · `/sitemap.xml` · `/robots.txt`
+`/` · `/hostels` (search) · `/hostels/[slug]` ×8 (from the database) · `/boys-hostels` · `/womens-hostels` · `/locations` · `/parents` · `/about` · `/contact` (enquiry wizard) · `/visit` · `/privacy` · `/terms` · `/sitemap.xml` · `/robots.txt`
 
-## Branches and hostels
+## Hostels
 
-There are four branches (Tambaram, Velachery, Puzhuthivakkam, Ashok Nagar) and each has a boys' hostel and a girls' hostel: eight hostels, defined in the `branches` and `wings` lists in `src/lib/data/hostels.ts`.
+The eight hostels match the hostel-management database (table `branches`, B001 to B008) and are listed in `src/lib/data/hostels.ts`:
 
-## Room availability
+| Database | Hostel | Page |
+| --- | --- | --- |
+| B003 | Boys, Tambaram (Rajaji Road) | `/hostels/tambaram-boys-hostel` |
+| B004 | Boys, Tambaram Sanatorium | `/hostels/tambaram-sanatorium-boys-hostel` |
+| B008 | Boys, MEPZ Tambaram | `/hostels/mepz-tambaram-boys-hostel` |
+| B006 | Boys, Jafferkhanpet | `/hostels/jafferkhanpet-boys-hostel` |
+| B001 | Women, Puzhuthivakkam | `/hostels/puzhuthivakkam-womens-hostel` |
+| B005 | Girls, Velachery | `/hostels/velachery-girls-hostel` |
+| B002 | Girls, Velachery Phase II | `/hostels/velachery-phase-2-girls-hostel` |
+| B007 | Women, Ashok Nagar | `/hostels/ashok-nagar-womens-hostel` |
 
-The homepage board, the hostel cards, the search results and every hostel page show free beds per room type as "5 beds available", "2 beds left", "Full" or "Call to check" (when nothing is reported). The numbers come from the first of these that is set:
+A new hostel in the database needs an entry in `hostels.ts` (slug, name, address, photo) before it appears on the site.
 
-1. **Google Sheet (recommended).** Make a sheet with the columns `hostel, room, beds, updated`, publish it to the web as CSV, and put the link in `AVAILABILITY_CSV_URL`. The warden changes a number on a phone and the site follows within about five minutes.
+## Room types, rents and availability
 
-   | hostel | room | beds | updated |
-   | --- | --- | --- | --- |
-   | velachery-girls-hostel | 4-food | 3 | 2026-11-16 |
-   | velachery-girls-hostel | 6-no-food | 0 | 2026-11-16 |
+Room sizes, monthly rents and free beds come live from the hostel-management database (MySQL on Hostinger), refreshed about once a minute. The code is in `src/lib/services/availability.ts`. It reads only rooms, bed counts and rents: no resident's name, phone or ID leaves the database.
 
-   Hostel ids: `tambaram-boys-hostel`, `tambaram-girls-hostel`, `velachery-mens-hostel`, `velachery-girls-hostel`, `puzhuthivakkam-boys-hostel`, `puzhuthivakkam-womens-hostel`, `ashok-nagar-boys-hostel`, `ashok-nagar-womens-hostel`.
-   Room ids: `4-no-food`, `4-food`, `6-no-food`, `6-food`.
+- **Free beds per room** = beds in the room minus active residents assigned to it.
+- **Residents without a room**: anyone active, billed this month or last, but with no room assigned, is also taken off that hostel's free beds, so a bed is never shown free when someone is probably in it. Assigning every resident to a room in the hostel app makes the website numbers exact.
+- **If the database cannot be reached**, rooms and rents come from `src/lib/data/rooms.snapshot.json` (taken on 17 Nov 2026) and every room says "Call to check".
 
-2. **Sample data.** `DEMO_AVAILABILITY=1` (set in `.env.local` for local preview) shows made-up numbers with a "Sample data" label. Never set it on the live site.
-3. **File.** `src/lib/data/availability.json`, edited by hand and deployed.
+Settings (`.env.local` locally, the host's environment variables in production):
 
-The logic is in `src/lib/availability.ts` and `src/lib/services/availability.ts`.
+```
+DB_HOST=        # localhost on Hostinger; the MySQL hostname on Vercel (Remote MySQL must allow it)
+DB_PORT=3306
+DB_NAME=u696664932_newapphostel
+DB_USER=        # ideally a separate user for the website
+DB_PASSWORD=
+DB_SSL=         # 1 on Vercel: encrypted, certificate-checked connection (needs the *.hstgr.io hostname)
+```
+
+**On Vercel**: Vercel has no fixed outgoing IP unless the project has **Static IPs** (Pro plan add-on, Settings > Networking). Enable them in the Mumbai region (`bom1`, which `vercel.json` pins the functions to), add the two IPs in hPanel > Databases > Remote MySQL, and set `DB_SSL=1`. Builds use other IPs unless "Use for builds" is on; without it the build falls back to the snapshot and the live numbers appear within a minute of the first visit.
+
+Local development: run `npm run db:tunnel` in a second terminal (an SSH tunnel to Hostinger on port 3307; it uses the `techmaax` entry in `~/.ssh/config`), put the password in `.env.local`, then `npm run dev`.
 
 ## Leads
 
-Set `LEADS_WEBHOOK_URL`. Until then nothing is stored or emailed: the confirmation screen says so and gives the visitor a pre-written WhatsApp message.
+Every enquiry and visit request is saved in the `website_enquiries` table of the hostel-management database, using the same `DB_*` settings as availability. The code is in `src/lib/services/leads.ts`; the table is defined in `db/website_enquiries.sql` (run it once on a new database). Times are stored in UTC.
+
+`LEADS_WEBHOOK_URL` is optional: when set, each lead is also POSTed there as JSON. If a lead reaches neither, the confirmation screen asks the visitor to send a pre-written WhatsApp message instead.
 
 ## Facts to confirm before launch
 
 All content was taken from lucky-hostels.com on 15 Nov 2026. Search the data file for `verified: false` and check these:
 
-0. **The four added hostels** (Tambaram girls, Velachery girls, Puzhuthivakkam boys, Ashok Nagar boys) use their branch address, the common amenities and room photos from other hostels. Supply each one's own address, amenities and photos.
+0. **Addresses**: Tambaram Sanatorium, MEPZ, Jafferkhanpet, Velachery and Velachery Phase II show only their locality. Add each door number and PIN in `src/lib/data/hostels.ts`.
 1. WhatsApp runs on +91 78258 29272 (the site only lists it as a phone number). The property flyers also print +91 63804 28169 (Tambaram) and +91 78258 29276 (Velachery); they are not used here.
-2. The rate card (₹6,500 / ₹7,000 / ₹8,000) applies at all four properties, and the price of 6 sharing with food, which the old site lists without a price.
+2. Whether food is included in the database rents, and the rent with and without food. The site currently asks people to confirm it.
 3. Deposit, documents, check-in/out, room changes and refunds (FAQ holding answers).
 4. AC room rates at Tambaram; meal timings and menus.
 5. Tambaram is called "Boys' Hostel" here (as on its flyer and map listing); the old contact page says "Mens' Hostel".

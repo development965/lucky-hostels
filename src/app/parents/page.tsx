@@ -18,8 +18,8 @@ export const metadata: Metadata = {
 
 const points = [
   { h: "Who is in charge?", p: "Every hostel has a dedicated warden on site, the first person to speak to for anything day to day." },
-  { h: "Is the building secure?", p: "Our hostels have CCTV surveillance and 24/7 security. Boys and girls stay in separate hostels at every branch." },
-  { h: "What will they eat?", p: "Homely, hygienic food made fresh. The boys' hostels at Tambaram and Velachery list three meals a day on their notices. Ask us for the current menu and timings." },
+  { h: "Is the building secure?", p: "Our hostels have CCTV surveillance and 24/7 security. Boys and girls stay in separate hostels." },
+  { h: "What will they eat?", p: "Homely, hygienic food made fresh. The Tambaram boys' hostel lists three meals a day on its notice. Ask us for the current menu and timings." },
   { h: "Is it clean?", p: "Rooms are furnished and kept tidy; the Tambaram boys' hostel has full-time housekeeping. Come and look at the rooms and bathrooms yourself before deciding." },
   { h: "Can we visit?", p: "Yes, and we would like you to. Book a visit for a day that suits you and see the room, meet the warden and ask anything." },
   { h: "What does it cost, exactly?", p: "The monthly rents are printed on this website. The deposit and any other charge will be told to you before you pay anything." },
